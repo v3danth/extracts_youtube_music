@@ -6,6 +6,17 @@ Needs `yt-dlp` and `ffmpeg` (`brew install yt-dlp ffmpeg`).
    `name link`.
 2. Run `./create_playlist.sh`. Run it again whenever you want new songs.
 
+## Everything in your library
+
+`./update.sh` finds new playlists, albums and saved songs in your YouTube Music
+library, adds them, then downloads. It uses your Firefox login (set
+`COOKIES_BROWSER` for another browser) only to read the library.
+
+To leave a playlist out, put `#` in front of its line in `playlists.txt`. If you
+delete the line, the playlist is added again. Liked Music is not included.
+
+## Files
+
 Songs go to `~/Music/Playlists/<name>/`. Set `MUSIC_DIR` to change that.
 
 Files are numbered in playlist order (`001 - ...`), and each folder has a

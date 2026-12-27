@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ytmusic-library"
+version = "0.1.0"
+description = "Add new YouTube Music playlists, albums and saved songs to the download list"
+requires-python = ">=3.11"
+dependencies = ["yt-dlp[default]", "ytmusicapi>=1.10"]
+
+[project.optional-dependencies]
+dev = ["mypy", "ruff"]
+
+[project.scripts]
+ytmusic-library = "ytmusic_library.cli:main"
+
+[tool.setuptools]
+packages = ["ytmusic_library"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["yt_dlp.*", "ytmusicapi.*"]
+ignore_missing_imports = true
+follow_imports = "skip"

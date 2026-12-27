@@ -87,6 +87,15 @@ for tool in yt-dlp ffmpeg; do
 done
 mkdir -p "$ARCHIVE_DIR" || exit 1
 
+# Two runs at once would rename and download over each other.
+lock="$ARCHIVE_DIR/.pid"
+if [ -f "$lock" ] && kill -0 "$(cat "$lock")" 2>/dev/null; then
+    echo "A download is already running (process $(cat "$lock")). Try again when it ends." >&2
+    exit 1
+fi
+echo "$$" > "$lock"
+trap 'rm -f "$lock"' EXIT
+
 if [ -f playlists.txt ]; then
     while read -r line || [ -n "$line" ]; do
         case "$line" in ''|'#'*) continue ;; esac

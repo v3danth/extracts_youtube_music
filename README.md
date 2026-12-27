@@ -8,6 +8,9 @@ Needs `yt-dlp` and `ffmpeg` (`brew install yt-dlp ffmpeg`).
 
 Songs go to `~/Music/Playlists/<name>/`. Set `MUSIC_DIR` to change that.
 
+Files are numbered in playlist order (`001 - ...`), and each folder has a
+`<name>.m3u8` playlist in the same order. Both are updated on every run.
+
 - **Private playlists:** `COOKIES_BROWSER=firefox ./create_playlist.sh`. The
   login is only used to read the playlists, not to download songs.
 - **"403 Forbidden" or "not a bot" errors:** update first with
@@ -16,9 +19,11 @@ Songs go to `~/Music/Playlists/<name>/`. Set `MUSIC_DIR` to change that.
 - **Lists in `done/`** are ignored. Move one back here to download it again.
 - **Download again:** delete that playlist's file in `.archive/`.
 - **Removed songs:** removing a song from a playlist does not delete its MP3.
+  It is renamed to `999 - ...` and left out of the `.m3u8` file.
 
 ## Phone (GrapheneOS)
 
 Share `~/Music/Playlists` using Syncthing on the Mac and Syncthing-Fork on the
 phone, then open the synced folder in a player with folder browsing, such as
-Fossify Music Player.
+Fossify Music Player. If the player sorts by title instead of file name, import
+the `.m3u8` file to get the playlist order.

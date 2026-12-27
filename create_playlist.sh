@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Download new songs for every playlist into $MUSIC_DIR/<playlist>/.
+# Download new songs for every playlist into $MUSIC_DIR/<playlist>/, numbered in
+# playlist order, with a <playlist>.m3u8 file that lists them in that order.
 #
 # Sources:
 #   playlists.txt   one "name url" per line; the name may contain spaces
@@ -32,9 +33,35 @@ list_songs() {
         awk -F '\t' '$1 != "[Private video]" && $1 != "[Deleted video]" { print $NF }'
 }
 
-# download <playlist>: download the video URLs given on stdin.
+# order_songs <playlist> <video URLs>: number the files by playlist position.
+# Runs every time, so files follow songs that moved. Songs no longer in the
+# playlist are kept as "999 - ..." and left out of the .m3u8 file.
+order_songs() {
+    local playlist="$1" songs="$2" dir="$MUSIC_DIR/$1"
+    local file name id position target
+    for file in "$dir"/*'].mp3'; do
+        [ -e "$file" ] || continue
+        name="${file##*/}"
+        id="${name%].mp3}"
+        id="${id##*\[}"
+        position="$(grep -nF -- "v=$id" <<< "$songs" | head -n 1 | cut -d: -f1)"
+        # Every name starts with a three-digit number and " - ".
+        target="$dir/$(printf '%03d' "${position:-999}") - ${name:6}"
+        [ "$file" = "$target" ] || mv -n "$file" "$target"
+    done
+
+    {
+        echo '#EXTM3U'
+        for file in "$dir"/*'].mp3'; do
+            name="${file##*/}"
+            case "$name" in '*'*|'999 - '*) ;; *) echo "$name" ;; esac
+        done
+    } > "$dir/$playlist.m3u8"
+}
+
+# download <playlist> <video URLs>: fetch new songs, then put all in order.
 download() {
-    local playlist="$1"
+    local playlist="$1" songs="$2"
     echo "== $playlist"
     mkdir -p "$MUSIC_DIR/$playlist"
     # One archive per playlist, so a song can be in several playlists.
@@ -50,8 +77,9 @@ download() {
         --embed-metadata \
         --embed-thumbnail \
         --convert-thumbnails jpg \
-        -o "$MUSIC_DIR/${playlist//%/%%}/%(title)s [%(id)s].%(ext)s" \
-        -a - || warn "$playlist: some songs failed, see the errors above"
+        -o "$MUSIC_DIR/${playlist//%/%%}/000 - %(title)s [%(id)s].%(ext)s" \
+        -a - <<< "$songs" || warn "$playlist: some songs failed, see the errors above"
+    order_songs "$playlist" "$songs"
 }
 
 for tool in yt-dlp ffmpeg; do
@@ -69,7 +97,7 @@ if [ -f playlists.txt ]; then
             *) warn "playlists.txt: expected 'name url', got '$line'"; continue ;;
         esac
         if songs="$(list_songs "$url")" && [ -n "$songs" ]; then
-            download "$name" <<< "$songs"
+            download "$name" "$songs"
         else
             warn "$name: could not read the playlist (private ones need COOKIES_BROWSER)"
         fi
@@ -78,7 +106,7 @@ fi
 
 for f in *.urls; do
     [ -e "$f" ] || continue
-    download "${f%.urls}" < "$f"
+    download "${f%.urls}" "$(cat "$f")"
 done
 
 exit "$failed"

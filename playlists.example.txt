@@ -1,0 +1,2 @@
+# Copy this file to playlists.txt. One playlist per line: name, space, link.
+Chill Mix https://music.youtube.com/playlist?list=PLxxxxxxxx

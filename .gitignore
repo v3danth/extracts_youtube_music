@@ -1,0 +1,8 @@
+# Personal playlists and download history
+playlists.txt
+*.urls
+*.list
+done/
+.archive/
+
+.DS_Store

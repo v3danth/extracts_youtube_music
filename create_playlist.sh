@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Download new songs for every playlist into $MUSIC_DIR/<playlist>/, numbered in
 # playlist order, with a <playlist>.m3u8 file that lists them in that order.
+# Mysongs/ collects all the .m3u8 files, plus one that lists every song once.
 #
 # Sources:
 #   playlists.txt   one "name url" per line; the name may contain spaces
@@ -82,6 +83,26 @@ download() {
     order_songs "$playlist" "$songs"
 }
 
+# collect_playlists: gather every .m3u8 in one folder, so a phone player can
+# import them without opening each playlist's folder. Rebuilt on every run.
+collect_playlists() {
+    local dir="$MUSIC_DIR/Mysongs" file name
+    mkdir -p "$dir"
+    rm -f "$dir"/*.m3u8
+    for file in "$MUSIC_DIR"/*/*.m3u8; do
+        [ -e "$file" ] || continue
+        name="$(basename "$(dirname "$file")")"
+        FOLDER="$name" awk '/^#/ { print; next } { print "../" ENVIRON["FOLDER"] "/" $0 }' \
+            "$file" > "$dir/$name.m3u8"
+    done
+    # A song in several playlists has the same "[id].mp3" ending in each.
+    {
+        echo '#EXTM3U'
+        cat "$dir"/*.m3u8 | awk '!/^#/ && !seen[substr($0, length($0) - 15)]++'
+    } > "$dir/All songs.tmp"
+    mv "$dir/All songs.tmp" "$dir/All songs.m3u8"
+}
+
 for tool in yt-dlp ffmpeg; do
     command -v "$tool" >/dev/null || { echo "Missing $tool: brew install $tool" >&2; exit 1; }
 done
@@ -117,5 +138,7 @@ for f in *.urls; do
     [ -e "$f" ] || continue
     download "${f%.urls}" "$(cat "$f")"
 done
+
+collect_playlists
 
 exit "$failed"

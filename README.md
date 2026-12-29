@@ -22,6 +22,9 @@ Songs go to `~/Music/Playlists/<name>/`. Set `MUSIC_DIR` to change that.
 Files are numbered in playlist order (`001 - ...`), and each folder has a
 `<name>.m3u8` playlist in the same order. Both are updated on every run.
 
+The `Mysongs` folder has a copy of every `.m3u8` file, plus `All songs.m3u8`, so
+a phone player can import them all from one place.
+
 - **Private playlists:** `COOKIES_BROWSER=firefox ./create_playlist.sh`. The
   login is only used to read the playlists, not to download songs.
 - **"403 Forbidden" or "not a bot" errors:** update first with
